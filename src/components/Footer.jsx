@@ -34,7 +34,11 @@ export default function Footer() {
       }
 
       setSubscribed(true);
-      addToast('Welcome offer sent!', 'Check your inbox for the WELCOME20 code.', 'success');
+      addToast(
+        'Email accepted',
+        'Check your inbox and Spam/Promotions for WELCOME20. If it is missing, verify the sender domain and check Resend delivery logs.',
+        'success'
+      );
       setEmailInput('');
       setConsent(false);
     } catch (error) {

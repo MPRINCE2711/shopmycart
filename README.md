@@ -93,4 +93,6 @@ The newsletter form sends a `WELCOME20` offer through Resend to the visitor who 
 2. Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in Netlify site environment variables. Use an address on the verified domain, such as `ShopMyCart <offers@yourdomain.com>`. For local development, put these values in `.env.local` and restart `npm run dev`.
 3. Deploy the site to Netlify. The included `netlify.toml` builds the Vite app, publishes `dist`, and routes `/api/subscribe` to the Netlify Function.
 
+Resend accepting a request does not confirm inbox delivery. If a signup succeeds but the email is missing, check Spam/Promotions and the email's delivery status in the Resend dashboard. Confirm that the sender domain is verified and that `RESEND_FROM_EMAIL` uses that domain.
+
 Keep the API key server-side; never add it to frontend code or commit it. The form only confirms success after Resend accepts the request. The coupon can also be entered manually at checkout.
