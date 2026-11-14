@@ -87,11 +87,11 @@ npm run build
 
 ## Newsletter welcome offer email
 
-The newsletter form sends a `WELCOME20` offer through Resend to the visitor who signs up. Netlify serves the `/api/subscribe` endpoint through the function in `netlify/functions`.
+The newsletter form sends a `WELCOME20` offer through Resend to the visitor who signs up. Vercel serves `/api/subscribe` directly from `api/subscribe.js`.
 
 1. In Resend, create an API key and verify a sending domain. The `onboarding@resend.dev` sandbox sender can only deliver to the email address associated with your Resend account, not arbitrary visitors.
-2. Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in Netlify site environment variables. Use an address on the verified domain, such as `ShopMyCart <offers@yourdomain.com>`. For local development, put these values in `.env.local` and restart `npm run dev`.
-3. Deploy the site to Netlify. The included `netlify.toml` builds the Vite app, publishes `dist`, and routes `/api/subscribe` to the Netlify Function.
+2. Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in the Vercel project environment variables. Use an address on the verified domain, such as `ShopMyCart <offers@yourdomain.com>`. For local development, put these values in `.env.local` and restart `npm run dev`.
+3. Import the repository into Vercel using the Vite framework preset, `npm run build` as the build command, and `dist` as the output directory. Vercel automatically deploys `api/subscribe.js` as the `/api/subscribe` serverless function.
 
 Resend accepting a request does not confirm inbox delivery. If a signup succeeds but the email is missing, check Spam/Promotions and the email's delivery status in the Resend dashboard. Confirm that the sender domain is verified and that `RESEND_FROM_EMAIL` uses that domain.
 
