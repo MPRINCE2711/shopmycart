@@ -87,12 +87,18 @@ npm run build
 
 ## Newsletter welcome offer email
 
-The newsletter form sends a `WELCOME20` offer through Resend to the visitor who signs up. Vercel serves `/api/subscribe` directly from `api/subscribe.js`.
+The newsletter form sends a `WELCOME20` offer through the provider selected by `EMAIL_PROVIDER`. Vercel serves `/api/subscribe` directly from `api/subscribe.js`.
 
-1. In Resend, create an API key and verify a sending domain. The `onboarding@resend.dev` sandbox sender can only deliver to the email address associated with your Resend account, not arbitrary visitors.
-2. Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in the Vercel project environment variables. Use an address on the verified domain, such as `ShopMyCart <offers@yourdomain.com>`. For local development, put these values in `.env.local` and restart `npm run dev`.
-3. Import the repository into Vercel using the Vite framework preset, `npm run build` as the build command, and `dist` as the output directory. Vercel automatically deploys `api/subscribe.js` as the `/api/subscribe` serverless function.
+### Resend (default)
 
-Resend accepting a request does not confirm inbox delivery. If a signup succeeds but the email is missing, check Spam/Promotions and the email's delivery status in the Resend dashboard. Confirm that the sender domain is verified and that `RESEND_FROM_EMAIL` uses that domain.
+The `onboarding@resend.dev` sandbox sender can only deliver to the email address associated with your Resend account, not arbitrary visitors. To send to visitors, verify a sending domain in Resend and set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, and `RESEND_FROM_EMAIL`. Use an address on that verified domain, such as `ShopMyCart <offers@yourdomain.com>`.
 
-Keep the API key server-side; never add it to frontend code or commit it. The form only confirms success after Resend accepts the request. The coupon can also be entered manually at checkout.
+### Gmail API OAuth (no custom sending domain)
+
+For a low-volume project demo, the server can send through one Gmail account to arbitrary signup addresses. The recipient will see that Gmail address as the sender. Create an OAuth client, enable the Gmail API, grant only the `https://www.googleapis.com/auth/gmail.send` scope to the sender account, and obtain a refresh token. Then set `EMAIL_PROVIDER=gmail`, `GMAIL_USER`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and `GOOGLE_OAUTH_REFRESH_TOKEN` in `.env.local` and in Vercel's server-side environment variables. Never put these credentials in frontend code or commit them. Google OAuth projects left in external Testing mode issue refresh tokens that expire after seven days; see Google's [OAuth token expiration guidance](https://developers.google.com/identity/protocols/oauth2).
+
+For local development, put the selected provider's settings in `.env.local` and restart `npm run dev`. Import the repository into Vercel using the Vite framework preset, `npm run build` as the build command, and `dist` as the output directory. Vercel automatically deploys `api/subscribe.js` as the `/api/subscribe` serverless function.
+
+Email provider acceptance does not guarantee Inbox placement. Check the provider's email logs and the recipient's Spam/Promotions folders.
+
+Keep all API keys and OAuth secrets server-side; never add them to frontend code or commit them. The form only confirms success after the provider accepts the request. The coupon can also be entered manually at checkout.
