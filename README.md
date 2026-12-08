@@ -89,9 +89,6 @@ npm run build
 
 The newsletter form sends a `WELCOME20` offer through the provider selected by `EMAIL_PROVIDER`. Vercel serves `/api/subscribe` directly from `api/subscribe.js`.
 
-### Resend (default)
-
-The `onboarding@resend.dev` sandbox sender can only deliver to the email address associated with your Resend account, not arbitrary visitors. To send to visitors, verify a sending domain in Resend and set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, and `RESEND_FROM_EMAIL`. Use an address on that verified domain, such as `ShopMyCart <offers@yourdomain.com>`.
 
 ### Brevo (no custom domain, no Google App Password — recommended)
 
@@ -100,16 +97,7 @@ Brevo lets you send up to 300 emails/day to any recipient email using a free acc
 2. Create an API key under **SMTP & API → API Keys**.
 3. Set `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, and `BREVO_FROM_EMAIL` in `.env.local` (and in Vercel Environment Variables when deploying).
 
-### Gmail App Password (no custom sending domain — simplest)
 
-To send welcome emails to any recipient from a Gmail account without a custom domain or Google Cloud OAuth setup:
-1. Enable 2-Step Verification on your Google Account and create a Gmail **App Password** under Security.
-2. Set `EMAIL_PROVIDER=gmail`, `GMAIL_USER`, and `GMAIL_APP_PASSWORD` in `.env.local` (and in Vercel Environment Variables when deploying).
-3. Restart `npm run dev`.
-
-### Gmail API OAuth (no custom sending domain)
-
-For a low-volume project demo, the server can send through one Gmail account to arbitrary signup addresses. The recipient will see that Gmail address as the sender. Create an OAuth client, enable the Gmail API, grant only the `https://www.googleapis.com/auth/gmail.send` scope to the sender account, and obtain a refresh token. Then set `EMAIL_PROVIDER=gmail`, `GMAIL_USER`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and `GOOGLE_OAUTH_REFRESH_TOKEN` in `.env.local` and in Vercel's server-side environment variables. Never put these credentials in frontend code or commit them. Google OAuth projects left in external Testing mode issue refresh tokens that expire after seven days; see Google's [OAuth token expiration guidance](https://developers.google.com/identity/protocols/oauth2).
 
 For local development, put the selected provider's settings in `.env.local` and restart `npm run dev`. Import the repository into Vercel using the Vite framework preset, `npm run build` as the build command, and `dist` as the output directory. Vercel automatically deploys `api/subscribe.js` as the `/api/subscribe` serverless function.
 
