@@ -4,11 +4,12 @@ import tailwindcss from '@tailwindcss/vite'
 import { loadEnv } from 'vite'
 import subscribe from './api/subscribe.js'
 
-function localNewsletterApi(env) {
+function localNewsletterApi(mode) {
   return {
     name: 'local-newsletter-api',
     configureServer(server) {
       server.middlewares.use('/api/subscribe', (req, res) => {
+        const env = loadEnv(mode, process.cwd(), '')
         const apiResponse = {
           status(code) {
             res.statusCode = code
@@ -62,6 +63,6 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
-    localNewsletterApi(loadEnv(mode, process.cwd(), '')),
+    localNewsletterApi(mode),
   ],
 }))

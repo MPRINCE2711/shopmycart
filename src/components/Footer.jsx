@@ -30,13 +30,13 @@ export default function Footer() {
       const result = contentType.includes('application/json') ? await response.json() : null;
 
       if (!response.ok || !result) {
-        throw new Error(result?.error || 'Email service is unavailable. Deploy the site with the configured Resend API.');
+        throw new Error(result?.error || 'Email service is unavailable. Check your server email configuration and try again.');
       }
 
       setSubscribed(true);
       addToast(
         'Email accepted',
-        'Check your inbox and Spam/Promotions for WELCOME20. If it is missing, verify the sender domain and check Resend delivery logs.',
+        'Check your inbox and Spam/Promotions for WELCOME20. If it is missing, verify your email provider configuration.',
         'success'
       );
       setEmailInput('');

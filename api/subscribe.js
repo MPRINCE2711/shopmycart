@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import nodemailer from 'nodemailer';
 
 
 
@@ -13,19 +14,34 @@ export default async function handler(req, res, env = process.env) {
 
   const apiKey = env.RESEND_API_KEY;
   const fromEmail = env.RESEND_FROM_EMAIL;
-  const emailProvider = env.EMAIL_PROVIDER || 'resend';
-  const gmailUser = env.GMAIL_USER;
+  const brevoApiKey = typeof env.BREVO_API_KEY === 'string' ? env.BREVO_API_KEY.trim() : '';
+  const brevoFromEmail = typeof env.BREVO_FROM_EMAIL === 'string' ? env.BREVO_FROM_EMAIL.trim() : '';
+  const gmailUser = typeof env.GMAIL_USER === 'string' ? env.GMAIL_USER.trim() : '';
+  const gmailAppPassword = typeof env.GMAIL_APP_PASSWORD === 'string'
+    ? env.GMAIL_APP_PASSWORD.replace(/\s+/g, '')
+    : '';
+  const rawProvider = typeof env.EMAIL_PROVIDER === 'string' ? env.EMAIL_PROVIDER.trim().toLowerCase() : '';
+  const emailProvider = rawProvider
+    || (brevoApiKey && brevoFromEmail ? 'brevo' : '')
+    || (gmailUser && gmailAppPassword ? 'gmail' : 'resend');
   const googleOAuthClientId = env.GOOGLE_OAUTH_CLIENT_ID;
   const googleOAuthClientSecret = env.GOOGLE_OAUTH_CLIENT_SECRET;
   const googleOAuthRefreshToken = env.GOOGLE_OAUTH_REFRESH_TOKEN;
+  const useGmailSmtp = emailProvider === 'gmail-smtp' || (emailProvider === 'gmail' && Boolean(gmailAppPassword));
 
   if (emailProvider === 'resend' && (!apiKey || !fromEmail)) {
-    return res.status(503).json({ error: 'Newsletter email is not configured yet.' });
+    return res.status(503).json({ error: 'Email is not configured yet. Set EMAIL_PROVIDER=brevo (with BREVO_API_KEY and BREVO_FROM_EMAIL) or EMAIL_PROVIDER=gmail (with GMAIL_USER and GMAIL_APP_PASSWORD) in .env.local.' });
   }
-  if (emailProvider === 'gmail' && (!gmailUser || !googleOAuthClientId || !googleOAuthClientSecret || !googleOAuthRefreshToken)) {
-    return res.status(503).json({ error: 'Gmail OAuth email is not configured yet.' });
+  if (emailProvider === 'brevo' && (!brevoApiKey || !brevoFromEmail)) {
+    return res.status(503).json({ error: 'Brevo email is not configured yet. Set BREVO_API_KEY and BREVO_FROM_EMAIL in .env.local.' });
   }
-  if (!['resend', 'gmail'].includes(emailProvider)) {
+  if (useGmailSmtp && (!gmailUser || !gmailAppPassword)) {
+    return res.status(503).json({ error: 'Gmail App Password email is not configured yet. Set GMAIL_USER and GMAIL_APP_PASSWORD.' });
+  }
+  if (emailProvider === 'gmail' && !useGmailSmtp && (!gmailUser || !googleOAuthClientId || !googleOAuthClientSecret || !googleOAuthRefreshToken)) {
+    return res.status(503).json({ error: 'Gmail email is not configured yet. Set GMAIL_USER and GMAIL_APP_PASSWORD (or Google OAuth credentials).' });
+  }
+  if (!['resend', 'gmail', 'gmail-smtp', 'brevo'].includes(emailProvider)) {
     return res.status(503).json({ error: 'The configured email provider is not supported.' });
   }
 
@@ -101,6 +117,35 @@ export default async function handler(req, res, env = process.env) {
   `;
 
   try {
+    if (useGmailSmtp) {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: gmailUser,
+          pass: gmailAppPassword
+        }
+      });
+
+      try {
+        await transporter.sendMail({
+          from: `ShopMyCart <${gmailUser}>`,
+          to: email,
+          subject,
+          text: plainText,
+          html
+        });
+      } catch (smtpError) {
+        console.error('Gmail SMTP newsletter email failed:', smtpError?.code || smtpError?.message || smtpError);
+        releaseRateLimit();
+        const message = smtpError?.code === 'EAUTH'
+          ? 'Gmail rejected GMAIL_USER or GMAIL_APP_PASSWORD. Check both values in .env.local.'
+          : 'Gmail could not send the offer email. Check your App Password and try again.';
+        return res.status(502).json({ error: message });
+      }
+
+      return res.status(200).json({ message: 'Your welcome offer email has been sent.' });
+    }
+
     if (emailProvider === 'gmail') {
       const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
         method: 'POST',
@@ -158,6 +203,41 @@ export default async function handler(req, res, env = process.env) {
         console.error('Gmail API newsletter email failed:', gmailResponse.status, providerError);
         releaseRateLimit();
         return res.status(502).json({ error: 'Gmail could not send the offer email. Check the Google OAuth setup and try again.' });
+      }
+
+      return res.status(200).json({ message: 'Your welcome offer email has been sent.' });
+    }
+
+    if (emailProvider === 'brevo') {
+      const senderMatch = brevoFromEmail.match(/^(.+?)\s*<([^<>]+)>$/);
+      const sender = senderMatch
+        ? { name: senderMatch[1].trim(), email: senderMatch[2].trim() }
+        : { name: 'ShopMyCart', email: brevoFromEmail };
+
+      const brevoResponse = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          'api-key': brevoApiKey,
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({
+          sender,
+          to: [{ email }],
+          subject,
+          textContent: plainText,
+          htmlContent: html
+        })
+      });
+
+      if (!brevoResponse.ok) {
+        const providerError = await brevoResponse.text();
+        console.error('Brevo newsletter email failed:', brevoResponse.status, providerError);
+        releaseRateLimit();
+        const message = brevoResponse.status === 401
+          ? 'Brevo rejected BREVO_API_KEY. Check your API key in .env.local.'
+          : 'Brevo could not send the email. Make sure BREVO_FROM_EMAIL is verified in Brevo Senders.';
+        return res.status(502).json({ error: message });
       }
 
       return res.status(200).json({ message: 'Your welcome offer email has been sent.' });
