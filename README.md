@@ -116,3 +116,4 @@ For local development, put the selected provider's settings in `.env.local` and 
 Email provider acceptance does not guarantee Inbox placement. Check the provider's email logs and the recipient's Spam/Promotions folders.
 
 Keep all API keys and OAuth secrets server-side; never add them to frontend code or commit them. The form only confirms success after the provider accepts the request. The coupon can also be entered manually at checkout.
+# shopmycart
