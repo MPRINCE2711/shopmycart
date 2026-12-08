@@ -5,7 +5,7 @@ A complete, high-performance shopping web application built with **React 19**, *
 ---
 
 ## 🌟 Live Demo & URL
-- **Local Dev Server**: [http://localhost:3000/](http://localhost:3000/)
+- **Local Dev Server**: [https://shopmycart.vercel.app/](https://shopmycart.vercel.app/)
 - **Directory**: `C:\Users\PC 4\.gemini\antigravity\scratch\shopmycart`
 
 ---
