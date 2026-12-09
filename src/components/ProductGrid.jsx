@@ -16,6 +16,205 @@ import {
   Tag
 } from 'lucide-react';
 
+function FilterContent({
+  hasActiveFilters,
+  handleResetFilters,
+  selectedBrand,
+  setSelectedBrand,
+  brandCounts,
+  selectedCategory,
+  setSelectedCategory,
+  categoryCounts,
+  formatPrice,
+  maxPrice,
+  handleMaxPriceChange,
+  selectedRating,
+  setSelectedRating,
+  onlyInStock,
+  setOnlyInStock,
+  onlyFlashDeals,
+  setOnlyFlashDeals
+}) {
+  return (
+    <div className="space-y-6">
+      {/* Header with Reset */}
+      <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-700">
+        <div className="flex items-center gap-2">
+          <SlidersHorizontal className="w-4 h-4 text-orange-600" />
+          <h3 className="font-bold text-slate-900 dark:text-white text-sm">Filters</h3>
+        </div>
+        {hasActiveFilters && (
+          <button
+            onClick={handleResetFilters}
+            className="text-xs font-semibold text-orange-600 hover:text-orange-700 flex items-center gap-1 transition-colors"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>Reset All</span>
+          </button>
+        )}
+      </div>
+
+      {/* Brands Filter (Nike, Adidas, Jordan, etc.) */}
+      <div>
+        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5 flex items-center gap-1.5">
+          <Tag className="w-3.5 h-3.5 text-orange-500" />
+          <span>Top Sneaker Brands</span>
+        </h4>
+        <div className="grid grid-cols-2 gap-1.5">
+          {BRANDS.map(b => {
+            const isSelected = selectedBrand === b.id;
+            const count = brandCounts[b.id] || 0;
+
+            return (
+              <button
+                key={b.id}
+                onClick={() => setSelectedBrand(b.id)}
+                className={`flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-colors ${
+                  isSelected
+                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold shadow-sm'
+                    : 'bg-slate-50 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-700 hover:text-orange-600'
+                }`}
+              >
+                <span className="truncate">{b.name}</span>
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                  isSelected 
+                    ? 'bg-white/20 dark:bg-slate-900/20 text-white dark:text-slate-900' 
+                    : 'bg-slate-200/80 dark:bg-slate-600 text-slate-500 dark:text-slate-400'
+                }`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Categories */}
+      <div>
+        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+          Categories & Silhouettes
+        </h4>
+        <div className="space-y-1">
+          {CATEGORIES.map(cat => {
+            const isSelected = selectedCategory === cat.id;
+            const count = categoryCounts[cat.id] || 0;
+
+            return (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                  isSelected
+                    ? 'bg-orange-500 text-white font-bold shadow-sm'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-700 hover:text-orange-600'
+                }`}
+              >
+                <span>{cat.name}</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                  isSelected ? 'bg-white/25 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
+                }`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Price Range Slider */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Max Price
+          </h4>
+          <span className="text-xs font-bold text-orange-600 font-mono">
+            Up to {formatPrice(maxPrice)}
+          </span>
+        </div>
+        <input
+          type="range"
+          min="50"
+          max="350"
+          step="10"
+          value={maxPrice}
+          onChange={(e) => handleMaxPriceChange(Number(e.target.value))}
+          className="w-full accent-orange-500 cursor-pointer"
+        />
+        <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1 font-mono">
+          <span>{formatPrice(50)}</span>
+          <span>{formatPrice(200)}</span>
+          <span>{formatPrice(350)}</span>
+        </div>
+      </div>
+
+      {/* Customer Rating */}
+      <div>
+        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+          Customer Rating
+        </h4>
+        <div className="space-y-1.5">
+          {[4.8, 4.5, 4.0].map(rating => (
+            <button
+              key={rating}
+              onClick={() => setSelectedRating(selectedRating === rating ? 0 : rating)}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors ${
+                selectedRating === rating
+                  ? 'bg-amber-500 text-white font-bold shadow-sm'
+                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+              }`}
+            >
+              <div className="flex items-center gap-1.5">
+                <div className="flex text-amber-400">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-3.5 h-3.5 ${
+                        i < Math.floor(rating) 
+                          ? 'fill-amber-400 text-amber-400' 
+                          : 'text-slate-300 dark:text-slate-600'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span>{rating} & Above</span>
+              </div>
+              {selectedRating === rating && <Check className="w-3.5 h-3.5" />}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Toggles */}
+      <div className="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-3">
+        <label className="flex items-center justify-between cursor-pointer group">
+          <span className="text-xs font-medium text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white">
+            In Stock Only
+          </span>
+          <input
+            type="checkbox"
+            checked={onlyInStock}
+            onChange={(e) => setOnlyInStock(e.target.checked)}
+            className="w-4 h-4 text-orange-600 rounded accent-orange-500 cursor-pointer"
+          />
+        </label>
+
+        <label className="flex items-center justify-between cursor-pointer group">
+          <span className="text-xs font-medium text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white flex items-center gap-1.5">
+            <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500" />
+            Flash Drop Specials Only
+          </span>
+          <input
+            type="checkbox"
+            checked={onlyFlashDeals}
+            onChange={(e) => setOnlyFlashDeals(e.target.checked)}
+            className="w-4 h-4 text-orange-600 rounded accent-orange-500 cursor-pointer"
+          />
+        </label>
+      </div>
+    </div>
+  );
+}
+
 export default function ProductGrid({ mobileFiltersOpen, onCloseMobileFilters }) {
   const {
     products,
@@ -119,189 +318,35 @@ export default function ProductGrid({ mobileFiltersOpen, onCloseMobileFilters })
     });
   }, [products, searchQuery, selectedCategory, selectedBrand, maxPrice, selectedRating, onlyInStock, onlyFlashDeals, sortBy]);
 
-  // Sidebar Filter Content component
-  const FilterContent = () => (
-    <div className="space-y-6">
-      {/* Header with Reset */}
-      <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-700">
-        <div className="flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-orange-600" />
-          <h3 className="font-bold text-slate-900 dark:text-white text-sm">Filters</h3>
-        </div>
-        {hasActiveFilters && (
-          <button
-            onClick={handleResetFilters}
-            className="text-xs font-semibold text-orange-600 hover:text-orange-700 flex items-center gap-1 transition-colors"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>Reset All</span>
-          </button>
-        )}
-      </div>
+  const { brandCounts, categoryCounts } = useMemo(() => {
+    const bCounts = { all: products.length };
+    const cCounts = { all: products.length };
+    for (const p of products) {
+      if (p.brand) bCounts[p.brand] = (bCounts[p.brand] || 0) + 1;
+      if (p.category) cCounts[p.category] = (cCounts[p.category] || 0) + 1;
+    }
+    return { brandCounts: bCounts, categoryCounts: cCounts };
+  }, [products]);
 
-      {/* Brands Filter (Nike, Adidas, Jordan, etc.) */}
-      <div>
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5 flex items-center gap-1.5">
-          <Tag className="w-3.5 h-3.5 text-orange-500" />
-          <span>Top Sneaker Brands</span>
-        </h4>
-        <div className="grid grid-cols-2 gap-1.5">
-          {BRANDS.map(b => {
-            const isSelected = selectedBrand === b.id;
-            const count = b.id === 'all' 
-              ? products.length 
-              : products.filter(p => p.brand === b.id).length;
-
-            return (
-              <button
-                key={b.id}
-                onClick={() => setSelectedBrand(b.id)}
-                className={`flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-all ${
-                  isSelected
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold shadow-sm'
-                    : 'bg-slate-50 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-700 hover:text-orange-600'
-                }`}
-              >
-                <span className="truncate">{b.name}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                  isSelected 
-                    ? 'bg-white/20 dark:bg-slate-900/20 text-white dark:text-slate-900' 
-                    : 'bg-slate-200/80 dark:bg-slate-600 text-slate-500 dark:text-slate-400'
-                }`}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Categories */}
-      <div>
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-          Categories & Silhouettes
-        </h4>
-        <div className="space-y-1">
-          {CATEGORIES.map(cat => {
-            const isSelected = selectedCategory === cat.id;
-            const count = cat.id === 'all' 
-              ? products.length 
-              : products.filter(p => p.category === cat.id).length;
-
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${
-                  isSelected
-                    ? 'bg-orange-500 text-white font-bold shadow-sm'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-orange-50 dark:hover:bg-slate-700 hover:text-orange-600'
-                }`}
-              >
-                <span>{cat.name}</span>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                  isSelected ? 'bg-white/25 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
-                }`}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Price Range Slider */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Max Price
-          </h4>
-          <span className="text-xs font-bold text-orange-600 font-mono">
-            Up to {formatPrice(maxPrice)}
-          </span>
-        </div>
-        <input
-          type="range"
-          min="50"
-          max="350"
-          step="10"
-          value={maxPrice}
-          onChange={(e) => handleMaxPriceChange(Number(e.target.value))}
-          className="w-full accent-orange-500 cursor-pointer"
-        />
-        <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 mt-1 font-mono">
-          <span>{formatPrice(50)}</span>
-          <span>{formatPrice(200)}</span>
-          <span>{formatPrice(350)}</span>
-        </div>
-      </div>
-
-      {/* Customer Rating */}
-      <div>
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-          Customer Rating
-        </h4>
-        <div className="space-y-1.5">
-          {[4.8, 4.5, 4.0].map(rating => (
-            <button
-              key={rating}
-              onClick={() => setSelectedRating(selectedRating === rating ? 0 : rating)}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all ${
-                selectedRating === rating
-                  ? 'bg-amber-500 text-white font-bold shadow-sm'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
-              }`}
-            >
-              <div className="flex items-center gap-1.5">
-                <div className="flex text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-3.5 h-3.5 ${
-                        i < Math.floor(rating) 
-                          ? 'fill-amber-400 text-amber-400' 
-                          : 'text-slate-300 dark:text-slate-600'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span>{rating} & Above</span>
-              </div>
-              {selectedRating === rating && <Check className="w-3.5 h-3.5" />}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Toggles */}
-      <div className="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-3">
-        <label className="flex items-center justify-between cursor-pointer group">
-          <span className="text-xs font-medium text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white">
-            In Stock Only
-          </span>
-          <input
-            type="checkbox"
-            checked={onlyInStock}
-            onChange={(e) => setOnlyInStock(e.target.checked)}
-            className="w-4 h-4 text-orange-600 rounded accent-orange-500 cursor-pointer"
-          />
-        </label>
-
-        <label className="flex items-center justify-between cursor-pointer group">
-          <span className="text-xs font-medium text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white flex items-center gap-1.5">
-            <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500" />
-            Flash Drop Specials Only
-          </span>
-          <input
-            type="checkbox"
-            checked={onlyFlashDeals}
-            onChange={(e) => setOnlyFlashDeals(e.target.checked)}
-            className="w-4 h-4 text-orange-600 rounded accent-orange-500 cursor-pointer"
-          />
-        </label>
-      </div>
-    </div>
-  );
+  const filterContentProps = {
+    hasActiveFilters,
+    handleResetFilters,
+    selectedBrand,
+    setSelectedBrand,
+    brandCounts,
+    selectedCategory,
+    setSelectedCategory,
+    categoryCounts,
+    formatPrice,
+    maxPrice,
+    handleMaxPriceChange,
+    selectedRating,
+    setSelectedRating,
+    onlyInStock,
+    setOnlyInStock,
+    onlyFlashDeals,
+    setOnlyFlashDeals
+  };
 
   return (
     <section id="products-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -312,7 +357,7 @@ export default function ProductGrid({ mobileFiltersOpen, onCloseMobileFilters })
         {/* Desktop Sidebar (Left Col) */}
         <aside className="hidden lg:block lg:col-span-1">
           <div className="sticky top-32 p-5 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 shadow-sm">
-            <FilterContent />
+            <FilterContent {...filterContentProps} />
           </div>
         </aside>
 
@@ -322,7 +367,7 @@ export default function ProductGrid({ mobileFiltersOpen, onCloseMobileFilters })
             {/* Backdrop */}
             <div 
               onClick={onCloseMobileFilters} 
-              className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity" 
+              className="fixed inset-0 bg-black/55 sm:backdrop-blur-xs transition-opacity" 
             />
 
             {/* Drawer */}
@@ -337,7 +382,7 @@ export default function ProductGrid({ mobileFiltersOpen, onCloseMobileFilters })
                     <X className="w-5 h-5" />
                   </button>
                 </div>
-                <FilterContent />
+                <FilterContent {...filterContentProps} />
               </div>
 
               <div className="pt-6 border-t border-slate-200 dark:border-slate-700 mt-6">

@@ -48,13 +48,7 @@ const SLIDES = [
   }
 ];
 
-export default function HeroBanner() {
-  const { setSelectedCategory, showFlashDeals } = useShop();
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [previousSlide, setPreviousSlide] = useState(null);
-  const [isPaused, setIsPaused] = useState(false);
-
-  // Live countdown timer for Flash Sale
+function FlashCountdown() {
   const [timeLeft, setTimeLeft] = useState({
     hours: 8,
     minutes: 42,
@@ -77,6 +71,25 @@ export default function HeroBanner() {
 
     return () => clearInterval(timer);
   }, []);
+
+  return (
+    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/15 sm:bg-white/10 sm:backdrop-blur-md text-amber-200 border border-white/10">
+      <Clock className="w-3.5 h-3.5 text-orange-400 animate-spin" style={{ animationDuration: '6s' }} />
+      <span>Ends in:</span>
+      <span className="font-mono font-bold text-white tracking-wider">
+        {String(timeLeft.hours).padStart(2, '0')}:
+        {String(timeLeft.minutes).padStart(2, '0')}:
+        {String(timeLeft.seconds).padStart(2, '0')}
+      </span>
+    </div>
+  );
+}
+
+export default function HeroBanner() {
+  const { setSelectedCategory, showFlashDeals } = useShop();
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [previousSlide, setPreviousSlide] = useState(null);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
     SLIDES.forEach(({ image }) => {
@@ -111,8 +124,8 @@ export default function HeroBanner() {
       >
         
         {/* Subtle decorative background circles */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/15 rounded-full blur-2xl sm:blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-amber-500/10 rounded-full blur-2xl sm:blur-3xl pointer-events-none" />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center p-5 sm:p-10 lg:p-14 lg:min-h-[460px]">
           
@@ -127,15 +140,7 @@ export default function HeroBanner() {
               </span>
 
               {/* Live Flash Deals Timer */}
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/10 backdrop-blur-md text-amber-200 border border-white/10">
-                <Clock className="w-3.5 h-3.5 text-orange-400 animate-spin" style={{ animationDuration: '6s' }} />
-                <span>Ends in:</span>
-                <span className="font-mono font-bold text-white tracking-wider">
-                  {String(timeLeft.hours).padStart(2, '0')}:
-                  {String(timeLeft.minutes).padStart(2, '0')}:
-                  {String(timeLeft.seconds).padStart(2, '0')}
-                </span>
-              </div>
+              <FlashCountdown />
             </div>
 
             {/* Headline */}
@@ -168,7 +173,7 @@ export default function HeroBanner() {
                   const el = document.getElementById('products-section');
                   if (el) el.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white font-semibold text-sm border border-white/20 backdrop-blur-sm transition-all"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/15 sm:bg-white/10 hover:bg-white/20 active:scale-95 text-white font-semibold text-sm border border-white/20 sm:backdrop-blur-sm transition-colors"
               >
                 <Flame className="w-4 h-4 text-orange-400 fill-orange-400" />
                 <span>View Flash Deals</span>
@@ -185,6 +190,7 @@ export default function HeroBanner() {
                   src={previous.image}
                   alt=""
                   aria-hidden="true"
+                  decoding="async"
                   className="absolute inset-0 w-full h-full object-cover hero-slide-image-out"
                 />
               )}
@@ -192,12 +198,13 @@ export default function HeroBanner() {
                 key={active.id}
                 src={active.image}
                 alt={active.headline}
+                decoding="async"
                 className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-in-out hero-slide-image"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
 
               {/* Floating Badge */}
-              <div className="absolute bottom-4 left-4 right-4 p-3 bg-white/90 backdrop-blur-md rounded-2xl border border-white/40 shadow-lg text-slate-900 flex items-center justify-between">
+              <div className="absolute bottom-4 left-4 right-4 p-3 bg-white/95 sm:bg-white/90 sm:backdrop-blur-md rounded-2xl border border-white/40 shadow-lg text-slate-900 flex items-center justify-between">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-orange-600">
                     Special Offer
@@ -218,7 +225,7 @@ export default function HeroBanner() {
         <div className="absolute bottom-4 right-6 flex items-center gap-2 z-20">
           <button
             onClick={() => changeSlide((currentSlide - 1 + SLIDES.length) % SLIDES.length)}
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm transition-colors"
+            className="p-1.5 rounded-full bg-black/35 sm:bg-white/10 hover:bg-white/20 text-white sm:backdrop-blur-sm transition-colors"
             aria-label="Previous slide"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -239,7 +246,7 @@ export default function HeroBanner() {
 
           <button
             onClick={() => setIsPaused(prev => !prev)}
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm transition-colors"
+            className="p-1.5 rounded-full bg-black/35 sm:bg-white/10 hover:bg-white/20 text-white sm:backdrop-blur-sm transition-colors"
             aria-label={isPaused ? 'Play automatic slides' : 'Pause automatic slides'}
             aria-pressed={isPaused}
           >
@@ -248,7 +255,7 @@ export default function HeroBanner() {
 
           <button
             onClick={() => changeSlide((currentSlide + 1) % SLIDES.length)}
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-sm transition-colors"
+            className="p-1.5 rounded-full bg-black/35 sm:bg-white/10 hover:bg-white/20 text-white sm:backdrop-blur-sm transition-colors"
             aria-label="Next slide"
           >
             <ChevronRight className="w-4 h-4" />

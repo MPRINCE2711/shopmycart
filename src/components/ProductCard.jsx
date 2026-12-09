@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react';
 import { useShop } from '../context/ShopContext';
 import { 
   Heart, 
@@ -13,7 +13,7 @@ import {
   Share2
 } from 'lucide-react';
 
-export default function ProductCard({ product, layout = 'grid' }) {
+const ProductCard = memo(function ProductCard({ product, layout = 'grid' }) {
   const {
     formatPrice,
     addToCart,
@@ -74,13 +74,15 @@ export default function ProductCard({ product, layout = 'grid' }) {
     return (
       <div 
         onClick={handleCardClick}
-        className="product-card-enter group relative flex flex-col sm:flex-row bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/90 dark:border-slate-700 hover:border-orange-300 dark:hover:border-orange-500 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer"
+        className="product-card-enter group relative flex flex-col sm:flex-row bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/90 dark:border-slate-700 hover:border-orange-300 dark:hover:border-orange-500 shadow-sm hover:shadow-xl sm:hover:-translate-y-1 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden cursor-pointer"
       >
         {/* Product Image */}
         <div className="relative w-full sm:w-56 h-56 flex-shrink-0 bg-slate-100 dark:bg-slate-900 overflow-hidden">
           <img
             src={product.images[Math.min(selectedColorIndex, product.images.length - 1)] || product.images[0]}
             alt={product.name}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-in-out"
           />
           {product.badge && (
@@ -224,7 +226,7 @@ export default function ProductCard({ product, layout = 'grid' }) {
   return (
     <div
       onClick={handleCardClick}
-      className="product-card-enter group relative flex min-w-0 flex-col bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 hover:border-orange-300 dark:hover:border-orange-500 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer"
+      className="product-card-enter group relative flex min-w-0 flex-col bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/80 dark:border-slate-700 hover:border-orange-300 dark:hover:border-orange-500 shadow-sm hover:shadow-xl sm:hover:-translate-y-1 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden cursor-pointer"
     >
       {/* Top Media Container */}
       <div className="relative w-full aspect-square bg-slate-100 dark:bg-slate-900 overflow-hidden">
@@ -232,6 +234,8 @@ export default function ProductCard({ product, layout = 'grid' }) {
         <img
           src={product.images[Math.min(selectedColorIndex, product.images.length - 1)] || product.images[0]}
           alt={product.name}
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover transform transition-transform duration-500 ease-in-out group-hover:scale-110"
         />
 
@@ -263,10 +267,10 @@ export default function ProductCard({ product, layout = 'grid' }) {
               e.stopPropagation();
               toggleWishlist(product.id);
             }}
-            className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all shadow-md active:scale-90 ${
+            className={`w-9 h-9 rounded-full flex items-center justify-center sm:backdrop-blur-md transition-colors shadow-md active:scale-90 ${
               isFavorite
                 ? 'bg-rose-500 text-white'
-                : 'bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:text-rose-500 hover:bg-white'
+                : 'bg-white/95 sm:bg-white/90 dark:bg-slate-800/95 sm:dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:text-rose-500 hover:bg-white'
             }`}
             title={isFavorite ? 'Remove from wishlist' : 'Add to wishlist'}
           >
@@ -279,10 +283,10 @@ export default function ProductCard({ product, layout = 'grid' }) {
               e.stopPropagation();
               toggleCompare(product.id);
             }}
-            className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md transition-all shadow-md active:scale-90 ${
+            className={`w-9 h-9 rounded-full flex items-center justify-center sm:backdrop-blur-md transition-colors shadow-md active:scale-90 ${
               inComparison
                 ? 'bg-orange-500 text-white'
-                : 'bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:bg-white'
+                : 'bg-white/95 sm:bg-white/90 dark:bg-slate-800/95 sm:dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:text-orange-500 hover:bg-white'
             }`}
             title={inComparison ? 'In Comparison list' : 'Add to compare'}
           >
@@ -295,7 +299,7 @@ export default function ProductCard({ product, layout = 'grid' }) {
               e.stopPropagation();
               setShareModalProduct(product);
             }}
-            className="w-9 h-9 rounded-full bg-white/90 dark:bg-slate-800/90 hover:bg-white text-slate-700 dark:text-slate-200 hover:text-orange-600 flex items-center justify-center backdrop-blur-md transition-all shadow-md opacity-0 group-hover:opacity-100 transform translate-y-1 group-hover:translate-y-0 active:scale-90"
+            className="w-9 h-9 rounded-full bg-white/95 sm:bg-white/90 dark:bg-slate-800/95 sm:dark:bg-slate-800/90 hover:bg-white text-slate-700 dark:text-slate-200 hover:text-orange-600 flex items-center justify-center sm:backdrop-blur-md transition-all shadow-md opacity-0 group-hover:opacity-100 transform translate-y-1 group-hover:translate-y-0 active:scale-90"
             title="Share & QR Code"
           >
             <Share2 className="w-4 h-4" />
@@ -307,7 +311,7 @@ export default function ProductCard({ product, layout = 'grid' }) {
               e.stopPropagation();
               handleCardClick();
             }}
-            className="w-9 h-9 rounded-full bg-white/90 dark:bg-slate-800/90 hover:bg-white text-slate-700 dark:text-slate-200 hover:text-orange-600 flex items-center justify-center backdrop-blur-md transition-all shadow-md opacity-0 group-hover:opacity-100 transform translate-y-1 group-hover:translate-y-0 active:scale-90"
+            className="w-9 h-9 rounded-full bg-white/95 sm:bg-white/90 dark:bg-slate-800/95 sm:dark:bg-slate-800/90 hover:bg-white text-slate-700 dark:text-slate-200 hover:text-orange-600 flex items-center justify-center sm:backdrop-blur-md transition-all shadow-md opacity-0 group-hover:opacity-100 transform translate-y-1 group-hover:translate-y-0 active:scale-90"
             title="Quick View Details"
           >
             <Eye className="w-4 h-4" />
@@ -316,7 +320,7 @@ export default function ProductCard({ product, layout = 'grid' }) {
 
         {/* Low Stock Indicator Pill */}
         {product.stock <= 10 && (
-          <div className="absolute bottom-2.5 left-2.5 bg-black/60 backdrop-blur-sm text-white px-2 py-0.5 rounded-md text-[10px] font-medium">
+          <div className="absolute bottom-2.5 left-2.5 bg-black/75 sm:bg-black/60 sm:backdrop-blur-sm text-white px-2 py-0.5 rounded-md text-[10px] font-medium">
             🔥 Only {product.stock} left
           </div>
         )}
@@ -420,4 +424,6 @@ export default function ProductCard({ product, layout = 'grid' }) {
       </div>
     </div>
   );
-}
+});
+
+export default ProductCard;

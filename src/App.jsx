@@ -1,24 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { ShopProvider } from './context/ShopContext';
 import Navbar from './components/Navbar';
 import HeroBanner from './components/HeroBanner';
 import ProductGrid from './components/ProductGrid';
 import RecentlyViewedShelf from './components/RecentlyViewedShelf';
-import ProductQuickViewModal from './components/ProductQuickViewModal';
-import CartDrawer from './components/CartDrawer';
-import CheckoutModal from './components/CheckoutModal';
-import OrderTrackerModal from './components/OrderTrackerModal';
-import OrdersHistoryModal from './components/OrdersHistoryModal';
-import WishlistDrawer from './components/WishlistDrawer';
-import AuthModal from './components/AuthModal';
-import CompareDrawerModal from './components/CompareDrawerModal';
-import LuckyWheelModal from './components/LuckyWheelModal';
-import ChatbotWidget from './components/ChatbotWidget';
-import SocialProofTicker from './components/SocialProofTicker';
-import ShareProductModal from './components/ShareProductModal';
-import InvoiceModal from './components/InvoiceModal';
 import ToastContainer from './components/ToastContainer';
 import Footer from './components/Footer';
+
+const ProductQuickViewModal = lazy(() => import('./components/ProductQuickViewModal'));
+const CartDrawer = lazy(() => import('./components/CartDrawer'));
+const CheckoutModal = lazy(() => import('./components/CheckoutModal'));
+const OrderTrackerModal = lazy(() => import('./components/OrderTrackerModal'));
+const OrdersHistoryModal = lazy(() => import('./components/OrdersHistoryModal'));
+const WishlistDrawer = lazy(() => import('./components/WishlistDrawer'));
+const AuthModal = lazy(() => import('./components/AuthModal'));
+const CompareDrawerModal = lazy(() => import('./components/CompareDrawerModal'));
+const LuckyWheelModal = lazy(() => import('./components/LuckyWheelModal'));
+const ChatbotWidget = lazy(() => import('./components/ChatbotWidget'));
+const SocialProofTicker = lazy(() => import('./components/SocialProofTicker'));
+const ShareProductModal = lazy(() => import('./components/ShareProductModal'));
+const InvoiceModal = lazy(() => import('./components/InvoiceModal'));
 
 function ShopApp() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -47,19 +48,21 @@ function ShopApp() {
       <Footer />
 
       {/* Modals & Slide-out Drawers */}
-      <ProductQuickViewModal />
-      <CartDrawer />
-      <CheckoutModal />
-      <OrderTrackerModal />
-      <OrdersHistoryModal />
-      <WishlistDrawer />
-      <AuthModal />
-      <CompareDrawerModal />
-      <LuckyWheelModal />
-      <ChatbotWidget />
-      <SocialProofTicker />
-      <ShareProductModal />
-      <InvoiceModal />
+      <Suspense fallback={null}>
+        <ProductQuickViewModal />
+        <CartDrawer />
+        <CheckoutModal />
+        <OrderTrackerModal />
+        <OrdersHistoryModal />
+        <WishlistDrawer />
+        <AuthModal />
+        <CompareDrawerModal />
+        <LuckyWheelModal />
+        <ChatbotWidget />
+        <SocialProofTicker />
+        <ShareProductModal />
+        <InvoiceModal />
+      </Suspense>
       <ToastContainer />
     </div>
   );

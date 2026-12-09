@@ -16,17 +16,20 @@ export default function SocialProofTicker() {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    if (dismissed) return;
+    if (dismissed || typeof window === 'undefined' || !window.matchMedia('(min-width: 768px)').matches) {
+      return;
+    }
 
-    // Show initial notification after 5s
+    let swapTimer;
+    // Show initial notification after 4s
     const firstTimer = setTimeout(() => {
       setVisible(true);
     }, 4000);
 
-    // Periodic loop: visible for 5s, hidden for 12s
+    // Periodic loop: visible for 5s, hidden for 10s
     const interval = setInterval(() => {
       setVisible(false);
-      setTimeout(() => {
+      swapTimer = setTimeout(() => {
         setCurrentIdx(prev => (prev + 1) % NOTIFICATIONS.length);
         setVisible(true);
       }, 10000);
@@ -34,6 +37,7 @@ export default function SocialProofTicker() {
 
     return () => {
       clearTimeout(firstTimer);
+      clearTimeout(swapTimer);
       clearInterval(interval);
     };
   }, [dismissed]);

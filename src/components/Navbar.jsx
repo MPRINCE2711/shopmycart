@@ -141,13 +141,13 @@ export default function Navbar({ onOpenMobileFilters }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-sm border-b border-orange-100 dark:border-slate-800 transition-all">
+    <header className="sticky top-0 z-40 w-full bg-white/98 dark:bg-slate-900/98 sm:bg-white/95 sm:dark:bg-slate-900/95 sm:backdrop-blur-md shadow-sm border-b border-orange-100 dark:border-slate-800 transition-colors">
       {/* Top Promotional Banner */}
-      <div className="bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 text-white text-xs sm:text-sm py-2 px-4 transition-all">
+      <div className="bg-gradient-to-r from-orange-600 via-orange-500 to-amber-500 text-white text-xs sm:text-sm py-2 px-4 transition-colors">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           
           <div className="flex items-center gap-2 truncate">
-            <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-sm px-2 py-0.5 rounded-full text-xs font-semibold tracking-wide uppercase">
+            <span className="inline-flex items-center gap-1 bg-white/20 sm:backdrop-blur-sm px-2 py-0.5 rounded-full text-xs font-semibold tracking-wide uppercase">
               <Flame className="w-3.5 h-3.5 text-yellow-200 fill-yellow-300 animate-pulse" /> Flash Sale
             </span>
             <span className="truncate hidden sm:inline">
